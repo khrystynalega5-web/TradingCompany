@@ -1,7 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using TradingCompany.DAL.Models;
 using TradingCompany.DAL.Repositories;
 using TradingCompany.DAL.Repositories.Repository;

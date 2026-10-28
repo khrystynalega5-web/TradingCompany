@@ -1,6 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System.Collections.Generic;
+﻿
+using Microsoft.EntityFrameworkCore;
 
 namespace TradingCompany.DAL.Models
 {
@@ -15,22 +14,63 @@ namespace TradingCompany.DAL.Models
         {
         }
 
-        public virtual DbSet<Category>  Categories { get; set; } = null!;
-        public virtual DbSet <Supplier> Suppliers { get; set; } = null!;
-        public virtual DbSet<Product>  Products { get; set; } = null!;
-        public virtual DbSet <Sale> Sales { get; set; } = null!;
+        public virtual DbSet<Category> Categories { get; set; } = null!;
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public virtual DbSet<Supplier> Suppliers { get; set; } = null!;
+
+        public virtual DbSet<Product> Products { get; set; } = null!;
+
+        public virtual DbSet<Sale> Sales { get; set; } = null!;
+
+        public virtual DbSet<User> Users { get; set; } = null!;
+
+        protected override void OnConfiguring(
+            DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)
             {
-                object value = GetValue(optionsBuilder);
+                optionsBuilder.UseSqlServer(
+                    @"Server=(local);Database=TradingCompanyDB;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False;");
             }
+        }
 
-            static object GetValue(DbContextOptionsBuilder optionsBuilder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<User>(entity =>
             {
-                return optionsBuilder.UseSqlServer(@"Server=(local);Database=TradingCompanyDB;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False;");
-            }
+                entity.HasKey(u => u.Id);
+
+                entity.HasIndex(u => u.Username)
+                      .IsUnique();
+
+                entity.Property(u => u.Username)
+                      .IsRequired()
+                      .HasMaxLength(50);
+
+                entity.Property(u => u.PasswordHash)
+                      .IsRequired();
+
+                entity.Property(u => u.FirstName)
+                      .IsRequired()
+                      .HasMaxLength(100);
+
+                entity.Property(u => u.LastName)
+                      .IsRequired()
+                      .HasMaxLength(100);
+
+                entity.Property(u => u.Email)
+                      .IsRequired()
+                      .HasMaxLength(150);
+
+                entity.Property(u => u.RecoveryKeyword)
+                      .IsRequired();
+
+                entity.Property(u => u.Role)
+                      .IsRequired()
+                      .HasMaxLength(50);
+            });
         }
     }
 }
