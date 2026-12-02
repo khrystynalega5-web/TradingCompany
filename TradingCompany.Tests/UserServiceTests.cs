@@ -281,7 +281,7 @@ namespace TradingCompany.Tests
             var profile = CreateUpdateProfileDto();
 
             Assert.ThrowsAsync<UnauthorizedAccessException>(
-                async () => await _userService.UpdateProfileAsync(profile));
+                async () => await _userService.UpdateProfileAsync(profile)); 
 
             _userRepositoryMock.Verify(
                 r => r.UpdateAsync(It.IsAny<User>()),

@@ -1,14 +1,29 @@
 .vs/
-**/bin/
-**/obj/
 
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 
+
+**/bin/
+**/obj/
+
+
+
 TestResults/
 *.trx
 
 *.db-shm
 *.db-wal
+**/wwwroot/uploads/avatars/*
+
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+
+
+appsettings.Local.json
+appsettings.Development.local.json

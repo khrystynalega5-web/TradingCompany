@@ -1,0 +1,226 @@
+﻿@model TradingCompany.Mvc.Models.ProfileEditViewModel
+
+@{
+    ViewData["Title"] = "Мій профіль";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow">
+                <div class="card-body p-4">
+
+                    <h2 class="mb-4">Мій профіль</h2>
+
+                    @* ФОТОГРАФІЯ ПРОФІЛЮ *@
+
+                    <div class="text-center mb-4">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+                        {
+                            <img src="@Model.PhotoPath"
+                                 alt="Фото профілю"
+                                 class="rounded-circle border mb-3"
+                                 style="width:150px;
+                        height:150px;
+                        object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div class="text-muted mb-3">
+                                Фотографію ще не додано
+                            </div>
+                        }
+
+                        @if (TempData["PhotoSuccess"] != null)
+                        {
+                            <div class="alert alert-success">
+                                @TempData["PhotoSuccess"]
+                            </div>
+                        }
+
+                        @if (TempData["PhotoError"] != null)
+                        {
+                            <div class="alert alert-danger">
+                                @TempData["PhotoError"]
+                            </div>
+                        }
+
+                        <form asp-controller="Profile"
+                              asp-action="UploadPhoto"
+                              method="post"
+                              enctype="multipart/form-data"
+                              asp-antiforgery="true">
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    Виберіть фотографію (JPG або PNG)
+                                </label>
+
+                                <input type="file"
+                                       name="photo"
+                                       accept=".jpg,.jpeg,.png"
+                                       class="form-control" />
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-outline-primary">
+                                Завантажити фотографію
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    <form asp-controller="Profile"
+                          asp-action="Index"
+                          method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="FirstName"
+                                   class="form-label">Ім'я</label>
+                            <input asp-for="FirstName"
+                                   class="form-control" />
+                            <span asp-validation-for="FirstName"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="LastName"
+                                   class="form-label">Прізвище</label>
+                            <input asp-for="LastName"
+                                   class="form-control" />
+                            <span asp-validation-for="LastName"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email"
+                                   class="form-label">Email</label>
+                            <input asp-for="Email"
+                                   class="form-control" />
+                            <span asp-validation-for="Email"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Phone"
+                                   class="form-label">Телефон</label>
+                            <input asp-for="Phone"
+                                   class="form-control" />
+                            <span asp-validation-for="Phone"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address"
+                                   class="form-label">Адреса</label>
+                            <input asp-for="Address"
+                                   class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Gender"
+                                   class="form-label">Стать</label>
+                            <select asp-for="Gender"
+                                    class="form-select">
+                                <option value="">Не вказано</option>
+                                <option value="Жіноча">Жіноча</option>
+                                <option value="Чоловіча">Чоловіча</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="BankCardLastFour"
+                                   class="form-label">
+                                Останні 4 цифри картки
+                            </label>
+                            <input asp-for="BankCardLastFour"
+                                   class="form-control"
+                                   maxlength="4" />
+                            <span asp-validation-for="BankCardLastFour"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h5>Зміна пароля або секретного слова</h5>
+                        <p class="text-muted">
+                            Залиште поля порожніми, якщо не бажаєте
+                            змінювати пароль або секретне слово.
+                        </p>
+
+                        <div class="mb-3">
+                            <label asp-for="CurrentPassword"
+                                   class="form-label">
+                                Поточний пароль
+                            </label>
+                            <input asp-for="CurrentPassword"
+                                   type="password"
+                                   class="form-control" />
+                            <span asp-validation-for="CurrentPassword"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewPassword"
+                                   class="form-label">Новий пароль</label>
+                            <input asp-for="NewPassword"
+                                   type="password"
+                                   class="form-control" />
+                            <span asp-validation-for="NewPassword"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewRecoveryKeyword"
+                                   class="form-label">
+                                Нове секретне слово
+                            </label>
+                            <input asp-for="NewRecoveryKeyword"
+                                   type="password"
+                                   class="form-control" />
+                            <span asp-validation-for="NewRecoveryKeyword"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Зберегти зміни
+                        </button>
+                    </form>
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          class="mt-3">
+                        <button type="submit"
+                                class="btn btn-outline-danger w-100">
+                            Вийти з облікового запису
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
