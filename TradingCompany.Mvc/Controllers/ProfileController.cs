@@ -5,11 +5,13 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using TradingCompany.Bll.Services;
 using TradingCompany.Dto;
 using TradingCompany.Mvc.Models;
+using Microsoft.Extensions.Localization;
 
 namespace TradingCompany.Mvc.Controllers
 {
@@ -19,20 +21,20 @@ namespace TradingCompany.Mvc.Controllers
         private readonly IUserService _userService;
         private readonly IMapper _mapper;
         private readonly IWebHostEnvironment _environment;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
         public ProfileController(
             IUserService userService,
             IMapper mapper,
-            IWebHostEnvironment environment)
+            IWebHostEnvironment environment,
+            IStringLocalizer<SharedResource> localizer)
         {
             _userService = userService;
             _mapper = mapper;
             _environment = environment;
+            _localizer = localizer;
         }
-
-        // =========================================
-        // 1. ПЕРЕГЛЯД ПРОФІЛЮ
-        // =========================================
+        // ПЕРЕГЛЯД ПРОФІЛЮ
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -48,23 +50,25 @@ namespace TradingCompany.Mvc.Controllers
 
             return View(model);
         }
-
-        // =========================================
-        // 2. РЕДАГУВАННЯ ПРОФІЛЮ
-        // =========================================
+        // РЕДАГУВАННЯ ПРОФІЛЮ
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Index(
             ProfileEditViewModel model)
         {
+            // Перевіряємо правильність заповнених полів
             if (!ModelState.IsValid)
             {
+                var user = await _userService.GetCurrentUserAsync();
+                model.PhotoPath = user?.PhotoPath;
+
                 return View(model);
             }
 
             try
             {
+                // Отримуємо поточного користувача
                 var currentUser =
                     await _userService.GetCurrentUserAsync();
 
@@ -73,27 +77,53 @@ namespace TradingCompany.Mvc.Controllers
                     return NotFound();
                 }
 
+                // Перетворюємо ViewModel на DTO
                 var dto = _mapper.Map<UpdateProfileDto>(model);
 
                 // Зберігаємо поточну фотографію
                 dto.PhotoPath = currentUser.PhotoPath;
 
+                // Оновлюємо дані через бізнес-логіку
                 await _userService.UpdateProfileAsync(dto);
 
-                TempData["SuccessMessage"] =
-                    "Профіль успішно оновлено!";
+                TempData["SuccessMessage"] = _localizer["ProfileUpdated"].Value;
 
                 return RedirectToAction(nameof(Index));
             }
             catch (ArgumentException ex)
             {
+                // Помилки перевірки даних
                 ModelState.AddModelError(
-                    string.Empty, ex.Message);
+                    string.Empty,
+                    ex.Message);
+
+                var user = await _userService.GetCurrentUserAsync();
+                model.PhotoPath = user?.PhotoPath;
 
                 return View(model);
             }
-            catch (UnauthorizedAccessException)
+            catch (UnauthorizedAccessException ex)
             {
+                // Неправильний поточний пароль
+                if (ex.Message.StartsWith(
+                    "Неправильний поточний пароль",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    ModelState.AddModelError(
+                        nameof(model.CurrentPassword),
+                        "Неправильний поточний пароль.");
+
+                    // Залишаємо фотографію у формі
+                    var user =
+                        await _userService.GetCurrentUserAsync();
+
+                    model.PhotoPath = user?.PhotoPath;
+
+                    // Повертаємо сторінку з помилкою
+                    return View(model);
+                }
+
+                // Справжня помилка прав доступу
                 return Forbid();
             }
             catch (KeyNotFoundException)
@@ -101,10 +131,7 @@ namespace TradingCompany.Mvc.Controllers
                 return NotFound();
             }
         }
-
-        // =========================================
-        // 3. ЗАВАНТАЖЕННЯ ФОТОГРАФІЇ
-        // =========================================
+        // ЗАВАНТАЖЕННЯ ФОТОГРАФІЇ
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -114,6 +141,7 @@ namespace TradingCompany.Mvc.Controllers
         {
             const long maxSize = 5 * 1024 * 1024;
 
+            // Перевіряємо наявність фотографії
             if (photo == null || photo.Length == 0)
             {
                 TempData["PhotoError"] =
@@ -122,6 +150,7 @@ namespace TradingCompany.Mvc.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            // Перевіряємо розмір фотографії
             if (photo.Length > maxSize)
             {
                 TempData["PhotoError"] =
@@ -130,7 +159,7 @@ namespace TradingCompany.Mvc.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Перевіряємо розширення
+            // Перевіряємо розширення файла
             string extension = Path
                 .GetExtension(photo.FileName)
                 .ToLowerInvariant();
@@ -161,11 +190,13 @@ namespace TradingCompany.Mvc.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            // JPG
             bool isJpeg =
                 header[0] == 0xFF &&
                 header[1] == 0xD8 &&
                 header[2] == 0xFF;
 
+            // PNG
             bool isPng =
                 header[0] == 0x89 &&
                 header[1] == 0x50 &&
@@ -198,7 +229,7 @@ namespace TradingCompany.Mvc.Controllers
                 return NotFound();
             }
 
-            // Створюємо папку за потреби
+            // Папка для фотографій
             string folder = Path.Combine(
                 _environment.WebRootPath,
                 "uploads",
@@ -206,7 +237,7 @@ namespace TradingCompany.Mvc.Controllers
 
             Directory.CreateDirectory(folder);
 
-            // Створюємо унікальне ім'я файла
+            // Генеруємо унікальне ім'я файла
             string safeExtension = isPng ? ".png" : ".jpg";
 
             string fileName =
@@ -214,13 +245,14 @@ namespace TradingCompany.Mvc.Controllers
 
             string filePath = Path.Combine(folder, fileName);
 
-            string photoPath = "/uploads/avatars/" + fileName;
+            string photoPath =
+                "/uploads/avatars/" + fileName;
 
             bool updated = false;
 
             try
             {
-                // Записуємо фотографію на диск
+                // Зберігаємо фотографію на диск
                 await using (var stream = new FileStream(
                     filePath,
                     FileMode.CreateNew,
@@ -229,7 +261,7 @@ namespace TradingCompany.Mvc.Controllers
                     await photo.CopyToAsync(stream);
                 }
 
-                // Використовуємо готову бізнес-логіку
+                // Формуємо DTO з поточними даними
                 var dto = new UpdateProfileDto
                 {
                     FirstName = user.FirstName,
@@ -242,6 +274,7 @@ namespace TradingCompany.Mvc.Controllers
                     PhotoPath = photoPath
                 };
 
+                // Зберігаємо шлях до фотографії
                 await _userService.UpdateProfileAsync(dto);
 
                 updated = true;
@@ -254,6 +287,7 @@ namespace TradingCompany.Mvc.Controllers
             catch (ArgumentException ex)
             {
                 TempData["PhotoError"] = ex.Message;
+
                 return RedirectToAction(nameof(Index));
             }
             catch (UnauthorizedAccessException)
@@ -269,9 +303,10 @@ namespace TradingCompany.Mvc.Controllers
             }
             finally
             {
-                // Якщо оновлення не вдалося,
-                // видаляємо новий файл
-                if (!updated && System.IO.File.Exists(filePath))
+                // Видаляємо новий файл,
+                // якщо зберегти зміни не вдалося
+                if (!updated &&
+                    System.IO.File.Exists(filePath))
                 {
                     try
                     {
@@ -279,11 +314,11 @@ namespace TradingCompany.Mvc.Controllers
                     }
                     catch (IOException)
                     {
-                        // Помилка очищення не приховує
-                        // початкову помилку
+                        // Не приховуємо початкову помилку
                     }
                 }
             }
         }
     }
 }
+

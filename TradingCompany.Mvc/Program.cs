@@ -1,4 +1,3 @@
-
 using TradingCompany.Mvc.Mapping;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +6,8 @@ using TradingCompany.Bll.Services;
 using TradingCompany.DAL.Models;
 using TradingCompany.DAL.Repositories;
 using TradingCompany.DAL.Repositories.Interface;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Builder;
 
 namespace TradingCompany.Mvc
 {
@@ -17,7 +18,39 @@ namespace TradingCompany.Mvc
             var builder = WebApplication.CreateBuilder(args);
 
             // MVC
-            builder.Services.AddControllersWithViews();
+            // Локалізація
+            builder.Services.AddLocalization(options =>
+            {
+                options.ResourcesPath = "Resources";
+            });
+
+            // MVC з підтримкою перекладів
+            builder.Services.AddControllersWithViews()
+                .AddViewLocalization()
+                .AddDataAnnotationsLocalization(options =>
+                {
+                    options.DataAnnotationLocalizerProvider =
+                        (type, factory) =>
+                            factory.Create(typeof(SharedResource));
+                });
+
+            // Підтримувані мови
+            builder.Services.Configure<RequestLocalizationOptions>(options =>
+            {
+                var cultures = new[] { "uk-UA", "en-US" };
+
+                options.SetDefaultCulture("uk-UA");
+
+                options.AddSupportedCultures(cultures);
+                options.AddSupportedUICultures(cultures);
+
+                // Визначаємо мову за cookie
+                options.RequestCultureProviders =
+                    new List<IRequestCultureProvider>
+                    {
+            new CookieRequestCultureProvider()
+                    };
+            });
 
             // Доступ до поточного HTTP-запиту
             builder.Services.AddHttpContextAccessor();
@@ -79,9 +112,10 @@ namespace TradingCompany.Mvc
             // Авторизація
             builder.Services.AddAuthorization();
 
+            // Реєстрація AutoMapper
             builder.Services.AddAutoMapper(
-    cfg => { },
-    typeof(ProfileMapping));
+                cfg => { },
+                typeof(ProfileMapping));
 
             var app = builder.Build();
 
@@ -96,14 +130,19 @@ namespace TradingCompany.Mvc
 
             app.UseRouting();
 
+        
+            app.UseRequestLocalization();
+
             app.UseAuthentication();
+
             app.UseAuthorization();
 
             app.MapStaticAssets();
 
+            // Маршрут за замовчуванням — сторінка входу
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
+                pattern: "{controller=Account}/{action=Login}/{id?}")
                 .WithStaticAssets();
 
             app.Run();

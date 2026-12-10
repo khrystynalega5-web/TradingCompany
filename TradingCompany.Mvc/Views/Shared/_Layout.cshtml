@@ -1,50 +1,206 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - TradingCompany.Mvc</title>
+
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/TradingCompany.Mvc.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/TradingCompany.Mvc.styles.css"
+          asp-append-version="true" />
 </head>
+
 <body>
+
+    <!-- ВЕРХНЄ МЕНЮ САЙТУ -->
+
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TradingCompany.Mvc</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+
+                <!-- Назва застосунку -->
+
+                <a class="navbar-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
+                    TradingCompany
+                </a>
+
+                <!-- Меню для маленьких екранів -->
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Відкрити меню">
+
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse"
+                     id="mainNavbar">
+
+                    <!-- ОСНОВНІ ПОСИЛАННЯ -->
+
+                    <ul class="navbar-nav me-auto">
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark"
+                               asp-controller="Home"
+                               asp-action="Index">
+                                @T["Home"]
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+
+                        @* Профіль доступний лише ролі User *@
+
+                        @if (User.Identity?.IsAuthenticated == true
+                                                && User.IsInRole("User"))
+                        {
+                            <li class="nav-item">
+
+                                <a class="nav-link text-dark"
+                                   asp-controller="Profile"
+                                   asp-action="Index">
+                                    @T["ProfileTitle"]
+                                </a>
+
+                            </li>
+                        }
+
                     </ul>
+
+                    <!-- АВТОРИЗАЦІЯ ТА ВИХІД -->
+
+                    <div class="d-flex align-items-sm-center gap-2 flex-wrap">
+
+                        <form asp-controller="Language"
+                              asp-action="SetLanguage"
+                              method="post"
+                              class="d-flex gap-1 mb-0">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="returnUrl"
+                                   value="@(Context.Request.Path.ToString() + Context.Request.QueryString.ToString())" />
+
+                            <button type="submit"
+                                    name="culture"
+                                    value="uk-UA"
+                                    class="btn btn-outline-secondary btn-sm">
+                                UA
+                            </button>
+
+                            <button type="submit"
+                                    name="culture"
+                                    value="en-US"
+                                    class="btn btn-outline-secondary btn-sm">
+                                EN
+                            </button>
+
+                        </form>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <!-- Користувач увійшов у систему -->
+
+                            <span class="navbar-text me-2">
+
+                                @T["CurrentUser"]:
+                                <strong>
+                                    @(User.Identity?.Name)
+                                </strong>
+
+                            </span>
+
+                            <!-- Кнопка виходу для всіх ролей -->
+
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post"
+                                  class="mb-0">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger">
+                                    @T["Logout"]
+                                </button>
+
+                            </form>
+                        }
+                        else
+                        {
+                            <!-- Користувач не авторизований -->
+
+                            <a asp-controller="Account"
+                               asp-action="Login"
+                               class="btn btn-outline-primary">
+                                @T["LoginButton"]
+                            </a>
+
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="btn btn-primary">
+                                @T["RegisterButton"]
+                            </a>
+                        }
+
+                    </div>
+
                 </div>
             </div>
         </nav>
     </header>
+
+    <!-- ОСНОВНИЙ ВМІСТ СТОРІНКИ -->
+
     <div class="container">
+
         <main role="main" class="pb-3">
+
             @RenderBody()
+
         </main>
+
     </div>
 
+    <!-- НИЖНЯ ЧАСТИНА САЙТУ -->
+
     <footer class="border-top footer text-muted">
+
         <div class="container">
-            &copy; 2026 - TradingCompany.Mvc - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - TradingCompany.Mvc
         </div>
+
     </footer>
+
+    <!-- JAVASCRIPT -->
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

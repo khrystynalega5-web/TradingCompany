@@ -21,10 +21,7 @@ namespace TradingCompany.Mvc.Controllers
         {
             _userService = userService;
         }
-
-        // ==========================================
-        // 1. СТОРІНКА АВТОРИЗАЦІЇ (GET)
-        // ==========================================
+        //  СТОРІНКА АВТОРИЗАЦІЇ (GET)
 
         [HttpGet]
         [AllowAnonymous]
@@ -42,10 +39,7 @@ namespace TradingCompany.Mvc.Controllers
 
             return View(new LoginViewModel());
         }
-
-        // ==========================================
-        // 2. АВТОРИЗАЦІЯ КОРИСТУВАЧА (POST)
-        // ==========================================
+        // АВТОРИЗАЦІЯ КОРИСТУВАЧА (POST)
 
         [HttpPost]
         [AllowAnonymous]
@@ -116,10 +110,7 @@ namespace TradingCompany.Mvc.Controllers
 
             return RedirectToAction("Index", "Home");
         }
-
-        // ==========================================
-        // 3. СТОРІНКА РЕЄСТРАЦІЇ (GET)
-        // ==========================================
+        // СТОРІНКА РЕЄСТРАЦІЇ (GET)
 
         [HttpGet]
         [AllowAnonymous]
@@ -127,10 +118,7 @@ namespace TradingCompany.Mvc.Controllers
         {
             return View(new RegisterViewModel());
         }
-
-        // ==========================================
-        // 4. РЕЄСТРАЦІЯ КОРИСТУВАЧА (POST)
-        // ==========================================
+        // РЕЄСТРАЦІЯ КОРИСТУВАЧА (POST)
 
         [HttpPost]
         [AllowAnonymous]
@@ -185,10 +173,7 @@ namespace TradingCompany.Mvc.Controllers
                 return View(model);
             }
         }
-
-        // ==========================================
-        // 5. ВИХІД ІЗ СИСТЕМИ (POST)
-        // ==========================================
+        // ВИХІД ІЗ СИСТЕМИ (POST)
 
         [HttpPost]
         [Authorize]
@@ -204,10 +189,7 @@ namespace TradingCompany.Mvc.Controllers
 
             return RedirectToAction("Login");
         }
-
-        // ==========================================
-        // 6. СТОРІНКА ВІДМОВИ В ДОСТУПІ
-        // ==========================================
+        // СТОРІНКА ВІДМОВИ В ДОСТУПІ
 
         [HttpGet]
         public IActionResult AccessDenied()

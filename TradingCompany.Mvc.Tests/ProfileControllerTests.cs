@@ -45,12 +45,11 @@ namespace TradingCompany.Mvc.Tests
             _controller.Dispose();
         }
 
-        // ТЕСТ 1. Користувач існує — відкривається профіль
+        // Користувач існує — відкривається профіль
 
         [Test]
         public async Task Index_Get_UserExists_ReturnsView()
         {
-            // Arrange
             var user = new UserDto
             {
                 Id = 1,
@@ -76,10 +75,8 @@ namespace TradingCompany.Mvc.Tests
                 .Setup(m => m.Map<ProfileEditViewModel>(user))
                 .Returns(model);
 
-            // Act
             var result = await _controller.Index();
 
-            // Assert
             Assert.That(result, Is.TypeOf<ViewResult>());
 
             var view = (ViewResult)result;
@@ -91,20 +88,20 @@ namespace TradingCompany.Mvc.Tests
                 Times.Once);
         }
 
-        // ТЕСТ 2. Користувача немає — повертається 404
+        // Користувача немає — повертається 404
 
         [Test]
         public async Task Index_Get_UserNotFound_ReturnsNotFound()
         {
-            // Arrange
+           
             _userServiceMock
                 .Setup(s => s.GetCurrentUserAsync())
                 .ReturnsAsync((UserDto?)null);
 
-            // Act
+            
             var result = await _controller.Index();
 
-            // Assert
+          
             Assert.That(result, Is.TypeOf<NotFoundResult>());
 
             _mapperMock.Verify(

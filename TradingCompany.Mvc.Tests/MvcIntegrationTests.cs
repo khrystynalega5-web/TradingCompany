@@ -11,14 +11,10 @@ namespace TradingCompany.Mvc.Tests
     [TestFixture]
     public class MvcIntegrationTests
     {
-        // ============================================
-        // ІНТЕГРАЦІЙНИЙ ТЕСТ
-        // ============================================
 
         [Test]
         public async Task Profile_WithoutLogin_RedirectsToLogin()
         {
-            // Arrange
             // Запускаємо MVC-застосунок на тестовому сервері
             using var factory =
                 new WebApplicationFactory<Program>();
@@ -31,11 +27,9 @@ namespace TradingCompany.Mvc.Tests
                     BaseAddress = new Uri("https://localhost")
                 });
 
-            // Act
             // Пробуємо відкрити профіль без авторизації
             var response = await client.GetAsync("/Profile");
 
-            // Assert
             // Очікуємо перенаправлення (HTTP 302)
             Assert.That(
                 response.StatusCode,

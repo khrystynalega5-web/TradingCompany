@@ -1,7 +1,7 @@
 ﻿@model TradingCompany.Mvc.Models.RegisterViewModel
 
 @{
-    ViewData["Title"] = "Реєстрація";
+    ViewData["Title"] = T["RegisterTitle"].Value;
 }
 
 <div class="container mt-5 mb-5">
@@ -12,7 +12,7 @@
                 <div class="card-body p-4">
 
                     <h2 class="text-center mb-4">
-                        Реєстрація в TradingCompany
+                        @T["RegisterTitle"]
                     </h2>
 
                     <form asp-controller="Account"
@@ -24,7 +24,7 @@
 
                         <div class="mb-3">
                             <label asp-for="Username"
-                                   class="form-label">Логін</label>
+                                   class="form-label">@T["Username"]</label>
                             <input asp-for="Username"
                                    class="form-control" />
                             <span asp-validation-for="Username"
@@ -33,7 +33,7 @@
 
                         <div class="mb-3">
                             <label asp-for="FirstName"
-                                   class="form-label">Ім'я</label>
+                                   class="form-label">@T["FirstName"]</label>
                             <input asp-for="FirstName"
                                    class="form-control" />
                             <span asp-validation-for="FirstName"
@@ -42,7 +42,7 @@
 
                         <div class="mb-3">
                             <label asp-for="LastName"
-                                   class="form-label">Прізвище</label>
+                                   class="form-label">@T["LastName"]</label>
                             <input asp-for="LastName"
                                    class="form-control" />
                             <span asp-validation-for="LastName"
@@ -51,7 +51,7 @@
 
                         <div class="mb-3">
                             <label asp-for="Email"
-                                   class="form-label">Email</label>
+                                   class="form-label">@T["Email"]</label>
                             <input asp-for="Email"
                                    type="email"
                                    class="form-control" />
@@ -61,7 +61,7 @@
 
                         <div class="mb-3">
                             <label asp-for="Phone"
-                                   class="form-label">Телефон</label>
+                                   class="form-label">@T["Phone"]</label>
                             <input asp-for="Phone"
                                    class="form-control" />
                             <span asp-validation-for="Phone"
@@ -70,14 +70,14 @@
 
                         <div class="mb-3">
                             <label asp-for="Address"
-                                   class="form-label">Адреса</label>
+                                   class="form-label">@T["Address"]</label>
                             <input asp-for="Address"
                                    class="form-control" />
                         </div>
 
                         <div class="mb-3">
                             <label asp-for="Password"
-                                   class="form-label">Пароль</label>
+                                   class="form-label">@T["Password"]</label>
                             <input asp-for="Password"
                                    type="password"
                                    class="form-control" />
@@ -88,7 +88,7 @@
                         <div class="mb-3">
                             <label asp-for="ConfirmPassword"
                                    class="form-label">
-                                Підтвердження пароля
+                                @T["ConfirmPassword"]
                             </label>
                             <input asp-for="ConfirmPassword"
                                    type="password"
@@ -100,7 +100,7 @@
                         <div class="mb-3">
                             <label asp-for="RecoveryKeyword"
                                    class="form-label">
-                                Секретне слово
+                                @T["RecoveryKeyword"]
                             </label>
                             <input asp-for="RecoveryKeyword"
                                    type="password"
@@ -111,14 +111,14 @@
 
                         <button type="submit"
                                 class="btn btn-success w-100">
-                            Зареєструватися
+                            @T["RegisterButton"]
                         </button>
                     </form>
 
                     <p class="text-center mt-3 mb-0">
-                        Уже маєте обліковий запис?
+                        @T["AlreadyAccount"]
                         <a asp-controller="Account"
-                           asp-action="Login">Увійти</a>
+                           asp-action="Login">@T["LoginButton"]</a>
                     </p>
 
                 </div>
@@ -131,4 +131,3 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
-

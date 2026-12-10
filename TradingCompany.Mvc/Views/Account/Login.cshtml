@@ -1,7 +1,7 @@
 ﻿@model TradingCompany.Mvc.Models.LoginViewModel
 
 @{
-    ViewData["Title"] = "Вхід у систему";
+    ViewData["Title"] = T["LoginTitle"].Value;
 }
 
 <div class="container mt-5">
@@ -12,7 +12,7 @@
                 <div class="card-body p-4">
 
                     <h2 class="text-center mb-4">
-                        Вхід у TradingCompany
+                        @T["LoginTitle"]
                     </h2>
 
                     @if (TempData["SuccessMessage"] != null)
@@ -33,7 +33,7 @@
                         <div class="mb-3">
                             <label asp-for="Username"
                                    class="form-label">
-                                Логін
+                                @T["Username"]
                             </label>
 
                             <input asp-for="Username"
@@ -47,7 +47,7 @@
                         <div class="mb-3">
                             <label asp-for="Password"
                                    class="form-label">
-                                Пароль
+                                @T["Password"]
                             </label>
 
                             <input asp-for="Password"
@@ -61,15 +61,15 @@
 
                         <button type="submit"
                                 class="btn btn-primary w-100">
-                            Увійти
+                            @T["LoginButton"]
                         </button>
                     </form>
 
                     <p class="text-center mt-3 mb-0">
-                        Немає облікового запису?
+                        @T["NoAccount"]
                         <a asp-controller="Account"
                            asp-action="Register">
-                            Зареєструватися
+                            @T["RegisterButton"]
                         </a>
                     </p>
 

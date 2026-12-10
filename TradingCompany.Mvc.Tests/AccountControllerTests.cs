@@ -16,10 +16,6 @@ namespace TradingCompany.Mvc.Tests
         private Mock<IUserService> _userServiceMock = null!;
         private AccountController _controller = null!;
 
-        // ============================================
-        // ПІДГОТОВКА ПЕРЕД КОЖНИМ ТЕСТОМ
-        // ============================================
-
         [SetUp]
         public void Setup()
         {
@@ -34,9 +30,6 @@ namespace TradingCompany.Mvc.Tests
             };
         }
 
-        // ============================================
-        // ОЧИЩЕННЯ ПІСЛЯ КОЖНОГО ТЕСТУ
-        // ============================================
 
         [TearDown]
         public void TearDown()
@@ -44,17 +37,16 @@ namespace TradingCompany.Mvc.Tests
             _controller.Dispose();
         }
 
-        // ============================================
-        // ТЕСТ 1. ВІДКРИТТЯ СТОРІНКИ ВХОДУ
-        // ============================================
+
+        // ВІДКРИТТЯ СТОРІНКИ ВХОДУ
+      
 
         [Test]
         public void Login_Get_ReturnsView()
         {
-            // Act
+            
             var result = _controller.Login();
 
-            // Assert
             Assert.That(result, Is.TypeOf<ViewResult>());
 
             var view = (ViewResult)result;
@@ -63,18 +55,15 @@ namespace TradingCompany.Mvc.Tests
                 view.Model,
                 Is.TypeOf<LoginViewModel>());
         }
-
-        // ============================================
-        // ТЕСТ 2. ВІДКРИТТЯ СТОРІНКИ РЕЄСТРАЦІЇ
-        // ============================================
+        // ВІДКРИТТЯ СТОРІНКИ РЕЄСТРАЦІЇ
 
         [Test]
         public void Register_Get_ReturnsView()
         {
-            // Act
+           
             var result = _controller.Register();
 
-            // Assert
+           
             Assert.That(result, Is.TypeOf<ViewResult>());
 
             var view = (ViewResult)result;
@@ -83,15 +72,11 @@ namespace TradingCompany.Mvc.Tests
                 view.Model,
                 Is.TypeOf<RegisterViewModel>());
         }
-
-        // ============================================
-        // ТЕСТ 3. НЕКОРЕКТНІ ДАНІ ДЛЯ ВХОДУ
-        // ============================================
+        // НЕКОРЕКТНІ ДАНІ ДЛЯ ВХОДУ
 
         [Test]
         public async Task Login_Post_InvalidModel_ReturnsView()
         {
-            // Arrange
             var model = new LoginViewModel
             {
                 Username = "",
@@ -102,28 +87,24 @@ namespace TradingCompany.Mvc.Tests
                 "Username",
                 "Введіть логін.");
 
-            // Act
             var result = await _controller.Login(model);
 
-            // Assert
+            
             Assert.That(result, Is.TypeOf<ViewResult>());
 
-            // Сервіс авторизації не повинен викликатися
+            
             _userServiceMock.Verify(
                 s => s.AuthenticateAsync(
                     It.IsAny<string>(),
                     It.IsAny<string>()),
                 Times.Never);
         }
-
-        // ============================================
-        // ТЕСТ 4. НЕКОРЕКТНІ ДАНІ РЕЄСТРАЦІЇ
-        // ============================================
+        // НЕКОРЕКТНІ ДАНІ РЕЄСТРАЦІЇ
 
         [Test]
         public async Task Register_Post_InvalidModel_ReturnsView()
         {
-            // Arrange
+        
             var model = new RegisterViewModel
             {
                 Username = "",
@@ -134,27 +115,23 @@ namespace TradingCompany.Mvc.Tests
                 "Username",
                 "Введіть логін.");
 
-            // Act
+         
             var result = await _controller.Register(model);
 
-            // Assert
+        
             Assert.That(result, Is.TypeOf<ViewResult>());
 
-            // Реєстрація не повинна виконуватися
             _userServiceMock.Verify(
                 s => s.RegisterAsync(
                     It.IsAny<RegisterUserDto>()),
                 Times.Never);
         }
-
-        // ============================================
-        // ТЕСТ 5. НЕПРАВИЛЬНИЙ ЛОГІН АБО ПАРОЛЬ
-        // ============================================
+        // НЕПРАВИЛЬНИЙ ЛОГІН АБО ПАРОЛЬ
 
         [Test]
         public async Task Login_Post_WrongCredentials_ReturnsError()
         {
-            // Arrange
+            
             var model = new LoginViewModel
             {
                 Username = "wronguser",
@@ -167,10 +144,10 @@ namespace TradingCompany.Mvc.Tests
                     model.Password))
                 .ReturnsAsync((UserDto?)null);
 
-            // Act
+            
             var result = await _controller.Login(model);
 
-            // Assert
+            
             Assert.That(result, Is.TypeOf<ViewResult>());
 
             Assert.That(

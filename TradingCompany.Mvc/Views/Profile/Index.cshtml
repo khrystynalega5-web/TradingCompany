@@ -1,7 +1,7 @@
 ﻿@model TradingCompany.Mvc.Models.ProfileEditViewModel
 
 @{
-    ViewData["Title"] = "Мій профіль";
+    ViewData["Title"] = T["ProfileTitle"].Value;
 }
 
 <div class="container mt-5 mb-5">
@@ -11,7 +11,7 @@
             <div class="card shadow">
                 <div class="card-body p-4">
 
-                    <h2 class="mb-4">Мій профіль</h2>
+                    <h2 class="mb-4">@T["ProfileTitle"]</h2>
 
                     @* ФОТОГРАФІЯ ПРОФІЛЮ *@
 
@@ -20,16 +20,16 @@
                         @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
                         {
                             <img src="@Model.PhotoPath"
-                                 alt="Фото профілю"
+                                 alt="@T["ProfilePhoto"]"
                                  class="rounded-circle border mb-3"
                                  style="width:150px;
-                        height:150px;
-                        object-fit:cover;" />
+                                            height:150px;
+                                            object-fit:cover;" />
                         }
                         else
                         {
                             <div class="text-muted mb-3">
-                                Фотографію ще не додано
+                                @T["NoPhoto"]
                             </div>
                         }
 
@@ -55,7 +55,7 @@
 
                             <div class="mb-3">
                                 <label class="form-label">
-                                    Виберіть фотографію (JPG або PNG)
+                                    @T["ChoosePhoto"]
                                 </label>
 
                                 <input type="file"
@@ -66,7 +66,7 @@
 
                             <button type="submit"
                                     class="btn btn-outline-primary">
-                                Завантажити фотографію
+                                @T["UploadPhoto"]
                             </button>
 
                         </form>
@@ -74,7 +74,6 @@
                     </div>
 
                     <hr class="my-4" />
-
 
                     @if (TempData["SuccessMessage"] != null)
                     {
@@ -92,7 +91,9 @@
 
                         <div class="mb-3">
                             <label asp-for="FirstName"
-                                   class="form-label">Ім'я</label>
+                                   class="form-label">
+                                @T["FirstName"]
+                            </label>
                             <input asp-for="FirstName"
                                    class="form-control" />
                             <span asp-validation-for="FirstName"
@@ -101,7 +102,9 @@
 
                         <div class="mb-3">
                             <label asp-for="LastName"
-                                   class="form-label">Прізвище</label>
+                                   class="form-label">
+                                @T["LastName"]
+                            </label>
                             <input asp-for="LastName"
                                    class="form-control" />
                             <span asp-validation-for="LastName"
@@ -110,7 +113,9 @@
 
                         <div class="mb-3">
                             <label asp-for="Email"
-                                   class="form-label">Email</label>
+                                   class="form-label">
+                                @T["Email"]
+                            </label>
                             <input asp-for="Email"
                                    class="form-control" />
                             <span asp-validation-for="Email"
@@ -119,7 +124,9 @@
 
                         <div class="mb-3">
                             <label asp-for="Phone"
-                                   class="form-label">Телефон</label>
+                                   class="form-label">
+                                @T["Phone"]
+                            </label>
                             <input asp-for="Phone"
                                    class="form-control" />
                             <span asp-validation-for="Phone"
@@ -128,26 +135,30 @@
 
                         <div class="mb-3">
                             <label asp-for="Address"
-                                   class="form-label">Адреса</label>
+                                   class="form-label">
+                                @T["Address"]
+                            </label>
                             <input asp-for="Address"
                                    class="form-control" />
                         </div>
 
                         <div class="mb-3">
                             <label asp-for="Gender"
-                                   class="form-label">Стать</label>
+                                   class="form-label">
+                                @T["Gender"]
+                            </label>
                             <select asp-for="Gender"
                                     class="form-select">
-                                <option value="">Не вказано</option>
-                                <option value="Жіноча">Жіноча</option>
-                                <option value="Чоловіча">Чоловіча</option>
+                                <option value="">@T["NotSpecified"]</option>
+                                <option value="Жіноча">@T["Female"]</option>
+                                <option value="Чоловіча">@T["Male"]</option>
                             </select>
                         </div>
 
                         <div class="mb-3">
                             <label asp-for="BankCardLastFour"
                                    class="form-label">
-                                Останні 4 цифри картки
+                                @T["BankCardLastFour"]
                             </label>
                             <input asp-for="BankCardLastFour"
                                    class="form-control"
@@ -158,16 +169,15 @@
 
                         <hr class="my-4" />
 
-                        <h5>Зміна пароля або секретного слова</h5>
+                        <h5>@T["ChangePasswordTitle"]</h5>
                         <p class="text-muted">
-                            Залиште поля порожніми, якщо не бажаєте
-                            змінювати пароль або секретне слово.
+                            @T["ChangePasswordHint"]
                         </p>
 
                         <div class="mb-3">
                             <label asp-for="CurrentPassword"
                                    class="form-label">
-                                Поточний пароль
+                                @T["CurrentPassword"]
                             </label>
                             <input asp-for="CurrentPassword"
                                    type="password"
@@ -178,7 +188,9 @@
 
                         <div class="mb-3">
                             <label asp-for="NewPassword"
-                                   class="form-label">Новий пароль</label>
+                                   class="form-label">
+                                @T["NewPassword"]
+                            </label>
                             <input asp-for="NewPassword"
                                    type="password"
                                    class="form-control" />
@@ -189,7 +201,7 @@
                         <div class="mb-3">
                             <label asp-for="NewRecoveryKeyword"
                                    class="form-label">
-                                Нове секретне слово
+                                @T["NewRecoveryKeyword"]
                             </label>
                             <input asp-for="NewRecoveryKeyword"
                                    type="password"
@@ -200,7 +212,7 @@
 
                         <button type="submit"
                                 class="btn btn-primary w-100">
-                            Зберегти зміни
+                            @T["SaveChanges"]
                         </button>
                     </form>
 
@@ -210,7 +222,7 @@
                           class="mt-3">
                         <button type="submit"
                                 class="btn btn-outline-danger w-100">
-                            Вийти з облікового запису
+                            @T["Logout"]
                         </button>
                     </form>
 
